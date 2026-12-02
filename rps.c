@@ -1,55 +1,59 @@
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-int spr(char ch, char val)
+
+/* Returns 1 if the player wins, 2 for a tie, and 0 if the computer wins. */
+static int judge(char player, char computer)
 {
-    if (ch == 's' && val == 'p' || ch == 'p' && val == 'r' || ch == 'r' && val == 's')
-    {
-        return 1;
-    }
-    else if (ch == val)
-    {
+    if (player == computer) {
         return 2;
     }
-    else
-    {
-        return 0;
+
+    if ((player == 's' && computer == 'p') ||
+        (player == 'p' && computer == 'r') ||
+        (player == 'r' && computer == 's')) {
+        return 1;
     }
+
+    return 0;
 }
 
-int main()
+int main(void)
 {
-    srand(time(NULL));
-    char val;
-    int comp = rand();
-    int random, result;
-    int r;
-    char ch;
-    r = comp % 3;
-    random = r + 1;
-    printf("enter character:\n1.scissors(s)\n2.rock(r)\n3.papper(p)\n");
-    scanf(" %c", &ch);
-    printf("you entered:%c\n", ch);
+    const char choices[] = {'s', 'r', 'p'};
+    char player;
+    char computer;
 
-    if (random == 1)
-        val = 's';
-    if (random == 2)
-        val = 'r';
-    if (random == 3)
-        val = 'p';
-    printf("the computer chose %c\n", val);
-    result = spr(ch, val);
+    srand((unsigned int)time(NULL));
 
-    if (result == 1)
-    {
-        printf("You won");
+    printf("Choose:\n  s = scissors\n  r = rock\n  p = paper\n> ");
+
+    if (scanf(" %c", &player) != 1) {
+        fprintf(stderr, "Could not read a choice.\n");
+        return 1;
     }
-    else if (result == 2)
-    {
-        printf("its a tie");
+
+    player = (char)tolower((unsigned char)player);
+    if (player != 's' && player != 'r' && player != 'p') {
+        fprintf(stderr, "Invalid choice '%c'. Use s, r, or p.\n", player);
+        return 1;
     }
-    else
-    {
-        printf("You Loose");
+
+    computer = choices[rand() % 3];
+    printf("You chose %c, the computer chose %c.\n", player, computer);
+
+    switch (judge(player, computer)) {
+    case 1:
+        printf("You win!\n");
+        break;
+    case 2:
+        printf("It's a tie.\n");
+        break;
+    default:
+        printf("You lose.\n");
+        break;
     }
+
+    return 0;
 }
